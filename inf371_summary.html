@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<title>Résumé INF371 – XVM, Structures de données, Hiérarchie Java</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Georgia', serif;
+    font-size: 12px;
+    line-height: 1.6;
+    color: #222;
+    background: #fff;
+    padding: 30px 40px;
+    max-width: 900px;
+    margin: 0 auto;
+  }
+  h1 {
+    font-size: 22px;
+    text-align: center;
+    border-bottom: 3px solid #333;
+    padding-bottom: 8px;
+    margin-bottom: 6px;
+  }
+  .subtitle {
+    text-align: center;
+    font-size: 11px;
+    color: #555;
+    margin-bottom: 28px;
+    font-style: italic;
+  }
+  h2 {
+    font-size: 16px;
+    color: #1a1a8c;
+    border-left: 5px solid #1a1a8c;
+    padding-left: 10px;
+    margin: 28px 0 10px 0;
+    page-break-after: avoid;
+  }
+  h3 {
+    font-size: 13px;
+    color: #333;
+    margin: 16px 0 6px 0;
+    font-variant: small-caps;
+    border-bottom: 1px dashed #aaa;
+    padding-bottom: 3px;
+    page-break-after: avoid;
+  }
+  h4 {
+    font-size: 12px;
+    color: #555;
+    margin: 10px 0 4px 14px;
+    font-style: italic;
+  }
+  p { margin: 4px 0 8px 0; }
+  ul, ol { margin: 4px 0 8px 20px; }
+  li { margin: 2px 0; }
+  code {
+    background: #f0f0f0;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    padding: 1px 4px;
+    border-radius: 3px;
+  }
+  pre {
+    background: #f5f5f5;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    padding: 10px 14px;
+    font-family: 'Courier New', monospace;
+    font-size: 11px;
+    margin: 8px 0;
+    overflow-x: auto;
+    page-break-inside: avoid;
+  }
+  .box {
+    background: #eef4ff;
+    border: 1px solid #99b;
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .box-yellow {
+    background: #fffbe6;
+    border: 1px solid #d4b800;
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  .box-green {
+    background: #f0fff0;
+    border: 1px solid #5a9;
+    border-radius: 5px;
+    padding: 10px 14px;
+    margin: 10px 0;
+    page-break-inside: avoid;
+  }
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    margin: 8px 0;
+    font-size: 11px;
+    page-break-inside: avoid;
+  }
+  th {
+    background: #2a2a7a;
+    color: #fff;
+    padding: 5px 8px;
+    text-align: left;
+  }
+  td {
+    border: 1px solid #ccc;
+    padding: 4px 8px;
+  }
+  tr:nth-child(even) td { background: #f7f7f7; }
+  .tag {
+    display: inline-block;
+    background: #1a1a8c;
+    color: #fff;
+    font-size: 10px;
+    padding: 1px 6px;
+    border-radius: 10px;
+    margin-right: 4px;
+    font-family: sans-serif;
+  }
+  .tag-green { background: #2a7a3a; }
+  .tag-red   { background: #8a1a1a; }
+  .divider {
+    border: none;
+    border-top: 2px solid #ccc;
+    margin: 30px 0;
+  }
+  @media print {
+    body { padding: 15px 20px; font-size: 11px; }
+    h2 { page-break-before: always; }
+    h2:first-of-type { page-break-before: avoid; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Résumé — INF371 / CSC_3X071_EP</h1>
+<p class="subtitle">Mécanismes de la Programmation Orientée-Objet en Java — Benjamin Werner, École Polytechnique 2026<br>
+Thèmes : XVM &amp; mémoires · Structures de données · Hiérarchie des classes Java</p>
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2>1 · La XVM et les trois zones de mémoire</h2>
+
+<h3>1.1 La machine XVM</h3>
+<p>La <strong>XVM</strong> (X Virtual Machine) est une machine abstraite à <strong>pile</strong>, version simplifiée de la JVM. Elle exécute un programme constitué d'instructions élémentaires, une par une, en suivant un registre spécial <code>PC</code> (program counter). Elle possède quatre registres :</p>
+<ul>
+  <li><code>PC</code> — compteur de programme (adresse de l'instruction courante)</li>
+  <li><code>SP</code> — pointeur de pile (<em>stack pointer</em>) : adresse du haut de la pile</li>
+  <li><code>FP</code> — pointeur de cadre (<em>frame pointer</em>) : repère la page mémoire d'une fonction</li>
+  <li><code>R</code>  — registre résultat, pour le passage de la valeur de retour</li>
+</ul>
+
+<h3>1.2 Les quatre zones mémoire</h3>
+<p>À l'exécution, la mémoire de la XVM est découpée en <strong>quatre zones distinctes</strong> :</p>
+
+<table>
+  <tr>
+    <th>Zone</th><th>Contenu</th><th>Gestion</th><th>Durée de vie</th>
+  </tr>
+  <tr>
+    <td><strong>Code exécutable</strong></td>
+    <td>Instructions compilées (ADD, GTO, GSB…)</td>
+    <td>Fixée à la compilation</td>
+    <td>Toute l'exécution</td>
+  </tr>
+  <tr>
+    <td><strong>Variables statiques</strong></td>
+    <td>Variables déclarées <code>static</code></td>
+    <td>Adresse fixée à la compilation (<em>adressage statique</em>)</td>
+    <td>Toute l'exécution</td>
+  </tr>
+  <tr>
+    <td><strong>La pile</strong> (<em>stack</em>)</td>
+    <td>Valeurs intermédiaires, arguments, variables locales, adresses de retour, valeurs de FP</td>
+    <td>LIFO, gérée par SP. Taille maximale fixée au lancement.</td>
+    <td>Durée d'un appel de fonction</td>
+  </tr>
+  <tr>
+    <td><strong>Le tas</strong> (<em>heap</em>)</td>
+    <td>Objets créés par <code>new</code> (champs dynamiques)</td>
+    <td>Allocation dynamique via ALLOC ; libération par le <strong>GC</strong></td>
+    <td>Jusqu'à la collecte par le GC</td>
+  </tr>
+</table>
+
+<div class="box-yellow">
+  <strong>Règle clé :</strong> Une variable de type primitif (<code>int</code>, <code>boolean</code>…) contient <em>la valeur elle-même</em> (dans la pile ou la zone statique). Une variable dont le type est une classe contient une <em>adresse</em> pointant vers le tas.
+</div>
+
+<h3>1.3 La pile en détail</h3>
+<p>La pile est stockée dans un segment contigu de mémoire. <code>SP</code> pointe sur la <em>première case libre</em>.</p>
+<ul>
+  <li><code>PUSH(n)</code> — écrit <code>n</code> à l'adresse SP, puis incrémente SP de 1</li>
+  <li><code>POP</code> — décrémente SP de 1 (efface le sommet)</li>
+  <li><code>FETCH(i)</code> — recopie la valeur à <code>SP–1–i</code> en haut de la pile</li>
+</ul>
+<p><strong>Lors d'un appel de fonction</strong>, la pile contient (du bas vers le haut) :</p>
+<ol>
+  <li>Les arguments de la fonction (1er argument en bas, dernier en haut)</li>
+  <li>La valeur précédente de <code>FP</code> (sauvegardée par GSB)</li>
+  <li>L'adresse de retour (sauvegardée par GSB)</li>
+  <li>Les variables locales</li>
+  <li>Les valeurs intermédiaires pour le calcul d'expressions</li>
+</ol>
+<p>Accès via <code>FP</code> : le dernier argument est en <code>FP–1</code>, la valeur précédente de FP est en <code>FP</code>, l'adresse de retour en <code>FP+1</code>, la première variable locale en <code>FP+2</code>.</p>
+
+<h3>1.4 Le tas et le Garbage Collector</h3>
+<p>Le tas est géré <em>dynamiquement</em> : les adresses sont allouées à l'exécution (pas à la compilation). L'instruction <code>ALLOC</code> réserve un bloc contigu de <em>n</em> mots et retourne son adresse. Lecture/écriture avec décalage : <code>CREAD</code> et <code>CWRITE</code>.</p>
+<div class="box-green">
+  <strong>Le GC</strong> (Garbage Collector) fait partie de la JVM. Il identifie les cellules du tas qui n'ont plus aucun pointeur vers elles (<em>cellules orphelines</em>) et libère leur espace. Il effectue un <em>parcours de graphe</em> dans la mémoire. Conséquences : pas de <code>free()</code> explicite en Java ; mais des <em>fuites mémoire</em> restent possibles si des références inutiles persistent.
+</div>
+
+<h3>1.5 Principales instructions XVM</h3>
+<table>
+  <tr><th>Instruction</th><th>Effet sur la pile</th><th>Remarque</th></tr>
+  <tr><td><code>ADD / SUB / MUL / DIV</code></td><td>Dépile 2, empile le résultat</td><td>Notation polonaise inverse</td></tr>
+  <tr><td><code>EQ / LEQ / NOT</code></td><td>Dépile 1 ou 2, empile 0 ou 1</td><td>Tests booléens</td></tr>
+  <tr><td><code>GTO(m)</code></td><td>Inchangée</td><td>Saut inconditionnel à l'adresse m</td></tr>
+  <tr><td><code>GTZ(m)</code></td><td>Dépile 1</td><td>Saut si sommet = 0</td></tr>
+  <tr><td><code>GSB(m)</code></td><td>Empile PC+1 et FP ; FP ← SP</td><td>Appel de sous-programme</td></tr>
+  <tr><td><code>RET</code></td><td>Restaure FP et PC depuis la pile</td><td>Retour de fonction</td></tr>
+  <tr><td><code>PXR</code></td><td>Dépile → registre R</td><td>Passage du résultat</td></tr>
+  <tr><td><code>PRX</code></td><td>Empile ← registre R</td><td>Récupération du résultat</td></tr>
+  <tr><td><code>RFR(i)</code></td><td>Empile st(FP+i)</td><td>Lecture dans le cadre</td></tr>
+  <tr><td><code>WFR(i)</code></td><td>Écrit sommet → st(FP+i)</td><td>Écriture dans le cadre</td></tr>
+  <tr><td><code>READ / WRITE</code></td><td>Lit/écrit en mémoire principale</td><td>Variables statiques</td></tr>
+  <tr><td><code>ALLOC</code></td><td>Dépile taille, empile adresse</td><td>Allocation dans le tas</td></tr>
+  <tr><td><code>CREAD / CWRITE</code></td><td>Lit/écrit avec offset dans le tas</td><td>Accès aux champs d'objets</td></tr>
+</table>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2>2 · Structures de données</h2>
+
+<h3>2.1 Listes chaînées</h3>
+<p>Une liste est définie récursivement : soit vide (<code>null</code>), soit un couple (tête, reste). Représentation Java :</p>
+<pre>class Liste&lt;E&gt; {
+    E head;
+    Liste&lt;E&gt; tail;
+    Liste(E i, Liste&lt;E&gt; l) { head = i; tail = l; }
+}</pre>
+<p><strong>En mémoire (tas) :</strong> chaque cellule est un bloc de 2 mots (valeur + pointeur vers la suivante). La liste <code>[3;2;1]</code> est représentée par 3 blocs chaînés, le dernier avec <code>tail = null</code>.</p>
+<div class="box">
+  <strong>Attention aux cycles :</strong> il est possible de créer une liste infinie en faisant pointer le dernier nœud vers un nœud intérieur. L'algorithme du <em>lièvre et de la tortue</em> détecte un cycle en O(n) et O(1) mémoire : deux pointeurs avancent à vitesses 1 et 2 ; s'ils se rejoignent, il y a un cycle.
+</div>
+<p><strong>Complexités :</strong> accès/insertion en tête O(1) ; accès à l'élément i : O(i) ; longueur : O(n).</p>
+
+<h3>2.2 Piles (Stacks) — LIFO</h3>
+<p>Interface : <code>boolean isEmpty()</code>, <code>void push(E x)</code>, <code>E pop()</code>.</p>
+<h4>Implémentation 1 : liste chaînée</h4>
+<pre>class MyStack&lt;E&gt; {
+    private StackContent&lt;E&gt; content;  // liste interne
+    void push(E x) { content = new StackContent&lt;E&gt;(x, content); }
+    E pop() { E x = content.hd; content = content.tl; return x; }
+}</pre>
+<p>Chaque push/pop en O(1) strict.</p>
+<h4>Implémentation 2 : tableau redimensionnable</h4>
+<p>Tableau interne doublé quand plein, réduit de moitié quand rempli au quart. Complexité <strong>amortie O(1)</strong> par opération.</p>
+<div class="box-yellow">
+  <strong>Complexité amortie :</strong> pour N opérations, le temps total est en O(N). Mais une opération individuelle peut coûter O(n) lors d'un redimensionnement. Le doublement garantit au plus log₂(N) redimensionnements.
+</div>
+
+<h3>2.3 Files d'attente (Queues) — FIFO</h3>
+<p>Interface : <code>isEmpty()</code>, <code>push(E e)</code> (en queue), <code>E pop()</code> (en tête).</p>
+<pre>class PQueue&lt;E&gt; implements MyQueue&lt;E&gt; {
+    private Node&lt;E&gt; front;   // pointeur sur la tête
+    private Node&lt;E&gt; back;    // pointeur sur la queue
+}</pre>
+<p>Chaque push et pop en O(1) strict grâce aux deux pointeurs. <strong>Invariant :</strong> soit front et back sont tous les deux null (file vide), soit front pointe sur le premier élément et back sur le dernier (<code>back.next == null</code>).</p>
+
+<h3>2.4 Files de priorité (Priority Queues)</h3>
+<p>Le <code>pop()</code> retire l'élément <em>le plus prioritaire</em> selon un ordre fourni par une interface <code>Comp&lt;E&gt;</code>. Principe : ni liste triée (push en O(n)), ni liste non triée (pop en O(n)) ; on utilise un <strong>arbre binaire ordonné en tas</strong>.</p>
+
+<h4>Propriété de tas</h4>
+<p>Tout père est plus prioritaire que ses fils. Le minimum est toujours à la racine.</p>
+
+<h4>Représentation dans un tableau</h4>
+<p>Un arbre équilibré à gauche de k nœuds utilise exactement les k premières cases. Relations d'indices :</p>
+<ul>
+  <li>Père de i : <code>(i–1)/2</code></li>
+  <li>Fils gauche de i : <code>2i+1</code></li>
+  <li>Fils droit de i : <code>2i+2</code></li>
+</ul>
+
+<h4>Opérations</h4>
+<ul>
+  <li><strong>push :</strong> ajouter en position k, puis remonter (<em>up</em>) en échangeant avec le père jusqu'à rétablir l'ordre → O(log n)</li>
+  <li><strong>pop :</strong> extraire la racine, placer le dernier élément en racine, puis descendre (<em>down</em>) en échangeant avec le fils le plus prioritaire → O(log n)</li>
+</ul>
+
+<h4>Paramétrage par une fonction de comparaison</h4>
+<pre>interface Comp&lt;E&gt; {
+    boolean c(E e1, E e2);  // true si e1 est plus prioritaire que e2
+}
+// Utilisation avec lambda :
+Comp&lt;Integer&gt; comp = (a, b) -&gt; (a &lt;= b);
+MyPriorityQueue&lt;Integer&gt; pq = new MyPriorityQueue&lt;&gt;(comp);</pre>
+
+<h3>2.5 Union-Find (ensembles disjoints)</h3>
+<p>Gère une relation d'équivalence évolutive sur {0…n–1}. Deux opérations : <code>union(i,j)</code> et <code>find(i)</code> (représentant canonique).</p>
+<ul>
+  <li><strong>Quick-find :</strong> tableau <code>rep[i]</code> = représentant. find O(1), union O(n).</li>
+  <li><strong>Approche paresseuse :</strong> forêt d'arbres, chaque élément pointe vers son père. find suit le chemin jusqu'à la racine.</li>
+  <li><strong>Optimisation par le poids/hauteur :</strong> on rattache toujours le petit arbre au grand → hauteur ≤ log₂(n) → find et union en O(log n).</li>
+  <li><strong>Compression de chemin :</strong> lors du find, on fait pointer chaque nœud visité vers son grand-père → très efficace en pratique.</li>
+</ul>
+
+<h3>2.6 Tables de hachage</h3>
+<p>Associent une clé à une valeur en O(1) moyen.</p>
+<ul>
+  <li><strong>Fonction de hachage h :</strong> clé → [0, n–1]. Doit être uniforme (clés proches → valeurs très distinctes).</li>
+  <li><strong>Collision :</strong> deux clés différentes avec même valeur de hachage. Résolution par <em>chaînage</em> : chaque case du tableau contient une liste.</li>
+  <li><strong>Facteur de charge α = N/n :</strong> temps de recherche moyen O(1 + α). On redimensionne quand α dépasse un seuil (doublement du tableau).</li>
+  <li><strong>En Java :</strong> <code>HashMap&lt;K,V&gt;</code>. Nécessite de redéfinir <code>hashCode()</code> et <code>equals()</code> dans la classe K.</li>
+</ul>
+
+<h3>2.7 Arbres binaires</h3>
+<pre>class ArbreBin {
+    int value;
+    ArbreBin left;
+    ArbreBin right;
+}</pre>
+<p>Représentation récursive dans le tas. Utilisé notamment pour les files de priorité (tas-arbre) et les arbres de syntaxe abstraite dans un compilateur.</p>
+
+<hr class="divider">
+
+<!-- ═══════════════════════════════════════════════════════════════════════ -->
+<h2>3 · Hiérarchie des classes Java</h2>
+
+<h3>3.1 Héritage simple — <code>extends</code></h3>
+<p>Une sous-classe <em>étend</em> une sur-classe : elle hérite de tous ses champs et méthodes, et peut en ajouter de nouveaux.</p>
+<pre>class Vehicule {
+    String immatriculation;
+    int anneeCirculation;
+    void affiche() { System.out.println("Vehicule: " + immatriculation); }
+}
+
+class Voiture extends Vehicule {
+    int nombrePlaces;
+    Voiture(String i, int a, int n) {
+        super(i, a);        // appel du constructeur de la sur-classe
+        nombrePlaces = n;
+    }
+    @Override
+    void affiche() {        // redéfinition de la méthode
+        System.out.println("Voiture: " + immatriculation + " (" + nombrePlaces + " places)");
+    }
+}</pre>
+<div class="box">
+  <strong>Règles :</strong>
+  <ul>
+    <li>Java n'autorise <em>pas</em> l'héritage multiple (un seul <code>extends</code>).</li>
+    <li>Le constructeur de la sous-classe doit appeler <code>super(...)</code> pour initialiser les champs hérités.</li>
+    <li>La relation d'héritage forme un <em>arbre</em>. La racine est <code>Object</code>.</li>
+  </ul>
+</div>
+
+<h3>3.2 La liaison dynamique</h3>
+<p>Quand on appelle <code>v.affiche()</code> sur une variable de type <code>Vehicule</code>, c'est la méthode correspondant à la <em>classe principale réelle</em> de l'objet (celle du constructeur) qui est exécutée — pas forcément celle déclarée dans <code>Vehicule</code>. Ce choix se fait à <strong>l'exécution</strong> et non à la compilation.</p>
+<p>Mécanisme compilé : chaque objet porte un pointeur vers la <em>table d'adressage des méthodes</em> (VMT) de sa classe. Tous les objets d'une même classe partagent la même VMT. Les sous-classes héritent les entrées de la VMT de la sur-classe aux <em>mêmes positions</em> (compatibilité), et ajoutent les nouvelles méthodes à la suite.</p>
+
+<div class="box-yellow">
+  <strong>Surcharge ≠ Redéfinition :</strong><br>
+  La <em>surcharge</em> (<em>overloading</em>) : deux méthodes <em>même nom, types d'arguments différents</em> → résolution à la <strong>compilation</strong>.<br>
+  La <em>redéfinition</em> (<em>overriding</em>) : même signature dans une sous-classe → résolution à l'<strong>exécution</strong> (liaison dynamique).
+</div>
+
+<h3>3.3 Classes abstraites — <code>abstract</code></h3>
+<p>Une classe abstraite ne peut pas être instanciée. Elle peut contenir des méthodes avec ou sans corps.</p>
+<pre>abstract class Vehicule {
+    public String immatriculation;
+    abstract void affiche();   // méthode abstraite, sans corps
+}
+
+abstract class Voiture extends Vehicule {
+    public int nombrePlaces;
+    @Override
+    public void affiche() {    // implémentation partielle autorisée
+        System.out.println("Voiture " + immatriculation);
+    }
+}
+
+class Essence extends Voiture {  // classe concrète, instanciable
+    int consommation;
+    Essence(String i, int a, int p, int c) {
+        immatriculation = i; anneeCirculation = a;
+        nombrePlaces = p;   consommation = c;
+    }
+}</pre>
+<p>Les classes abstraites n'ont pas de constructeur (pas d'instances), donc pas d'appel à <code>super()</code> vers elles.</p>
+
+<h3>3.4 Interfaces — <code>interface</code> et <code>implements</code></h3>
+<p>Une interface ne contient que des <em>méthodes abstraites publiques</em> (pas de champs modifiables, pas de méthodes statiques). Elle spécifie un contrat.</p>
+<pre>interface Comp&lt;E&gt; {
+    boolean c(E e1, E e2);   // unique méthode abstraite (SAM)
+}
+
+interface MyQueue&lt;E&gt; {
+    boolean isEmpty();
+    E pop();
+    void push(E e);
+}
+
+class PQueue&lt;E&gt; implements MyQueue&lt;E&gt; {  // implémente l'interface
+    ...
+}</pre>
+<div class="box-green">
+  <strong>Avantage clé :</strong> une classe peut implémenter <em>plusieurs</em> interfaces (<code>implements A, B, C</code>), contournant ainsi l'absence d'héritage multiple de Java.
+</div>
+
+<h3>3.5 Comparaison : classe abstraite vs interface</h3>
+<table>
+  <tr><th></th><th>Classe abstraite</th><th>Interface</th></tr>
+  <tr><td>Méthodes avec corps</td><td>Oui</td><td>Non (sauf <code>default</code> depuis Java 8)</td></tr>
+  <tr><td>Champs d'instance</td><td>Oui</td><td>Non</td></tr>
+  <tr><td>Héritage multiple</td><td>Non (<code>extends</code> unique)</td><td>Oui (<code>implements</code> multiples)</td></tr>
+  <tr><td>Instanciable</td><td>Non</td><td>Non</td></tr>
+  <tr><td>Utilisée pour</td><td>Factoriser du code commun</td><td>Spécifier un contrat</td></tr>
+</table>
+
+<h3>3.6 La classe <code>Object</code> — racine de la hiérarchie</h3>
+<p>Toute classe qui ne déclare pas <code>extends</code> étend implicitement <code>Object</code>. Méthodes héritées par tout objet Java :</p>
+<ul>
+  <li><code>boolean equals(Object o)</code> — par défaut, égalité <em>physique</em> (même adresse). À redéfinir pour l'égalité structurelle.</li>
+  <li><code>int hashCode()</code> — cohérent avec <code>equals</code> ; redéfinir les deux ensemble.</li>
+  <li><code>void finalize()</code> — appelé par le GC avant de libérer l'objet. À éviter sauf cas particuliers.</li>
+</ul>
+<pre>// Redéfinition correcte de equals (signature Object obligatoire)
+@Override
+public boolean equals(Object o) {
+    try {
+        Point that = (Point) o;          // cast + vérification de type
+        return this.x == that.x && this.y == that.y;
+    } catch (ClassCastException e) {
+        return false;
+    }
+}</pre>
+
+<h3>3.7 Vérification dynamique : <code>instanceof</code> et casts</h3>
+<ul>
+  <li><code>x instanceof C</code> — vrai si l'objet <code>x</code> est une instance de C (ou d'une sous-classe). Résolu à l'exécution.</li>
+  <li><code>(C) x</code> — cast : demande au vérificateur de types de traiter <code>x</code> comme un <code>C</code>. Lance une <code>ClassCastException</code> à l'exécution si l'objet n'est pas de classe C.</li>
+</ul>
+<div class="box-yellow">
+  <strong>Bonne pratique :</strong> éviter <code>instanceof</code> quand c'est possible ; préférer la liaison dynamique (redéfinition de méthodes). <code>super</code> pour appeler la méthode de la sur-classe dans une redéfinition est, lui, totalement légitime.
+</div>
+
+<h3>3.8 Mots-clés récapitulatifs</h3>
+<table>
+  <tr><th>Mot-clé</th><th>Signification</th></tr>
+  <tr><td><code>extends</code></td><td>Héritage (classe → classe, ou interface → interface)</td></tr>
+  <tr><td><code>implements</code></td><td>Implémentation d'une ou plusieurs interfaces par une classe</td></tr>
+  <tr><td><code>abstract</code></td><td>Classe ou méthode abstraite (pas d'instanciation/pas de corps)</td></tr>
+  <tr><td><code>interface</code></td><td>Déclare une interface (contrat pur)</td></tr>
+  <tr><td><code>super</code></td><td>Réfère à la sur-classe directe (constructeur ou méthode)</td></tr>
+  <tr><td><code>@Override</code></td><td>Annote une redéfinition ; erreur de compilation si mauvaise signature</td></tr>
+  <tr><td><code>final</code></td><td>Interdit la redéfinition (méthode) ou la sous-classification (classe)</td></tr>
+  <tr><td><code>instanceof</code></td><td>Test de classe à l'exécution</td></tr>
+  <tr><td><code>this</code></td><td>L'objet courant (argument implicite des méthodes d'instance)</td></tr>
+  <tr><td><code>static</code></td><td>Membre de la classe (pas d'instance) ; une seule copie partagée</td></tr>
+</table>
+
+<h3>3.9 Représentation en mémoire des objets et de l'héritage</h3>
+<p>Chaque objet dans le tas est un bloc dont :</p>
+<ul>
+  <li>Le <strong>mot 0</strong> contient un pointeur vers la <em>table d'adressage des méthodes</em> (VMT) de sa classe principale.</li>
+  <li>Les mots suivants contiennent les valeurs des champs (hérités d'abord, propres ensuite).</li>
+</ul>
+<p>La VMT d'une sous-classe <em>reprend aux mêmes positions</em> les entrées de la VMT de la sur-classe (ce qui garantit la compatibilité), puis ajoute les nouvelles méthodes. C'est pourquoi Java <em>interdit l'héritage multiple</em> : les VMT de deux sur-classes pourraient se chevaucher.</p>
+
+<hr class="divider">
+
+<p style="text-align:center; font-size:10px; color:#888; margin-top:20px;">
+  Résumé basé sur le poly INF371 — Benjamin Werner, École Polytechnique 2026.<br>
+  Pour imprimer en PDF : Fichier → Imprimer → Enregistrer en PDF (ou Ctrl+P).
+</p>
+
+</body>
+</html>
